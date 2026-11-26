@@ -19,6 +19,8 @@ if (!is_file($php86bcAutoload)) {
     exit(2);
 }
 
+ini_set('memory_limit', '-1');
+
 require_once $php86bcAutoload;
 
 $php86bcApp = new Application();
