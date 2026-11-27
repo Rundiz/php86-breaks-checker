@@ -30,10 +30,21 @@ php php86bc.php [OPTIONS] [TARGET ...]
 | Option | Description |
 | --- | --- |
 | `-i`, `--ignore=<GLOB>` | Ignore folders or files matching a glob pattern (`*`, `**`, `?`, `[...]`). Repeatable and supports comma-separated lists. |
-| `-o`, `--output=<PATH>` | Output file or directory for the single-file HTML report. Always suffixed with `-YYYY-MM-DD.html`. Default: `./php86-report-YYYY-MM-DD.html`. |
+| `-o`, `--output=<PATH>` | Output file or directory for the single-file HTML report. Always suffixed with `-YYYY-MM-DD.html`. See [Report Output Naming](#report-output-naming) below. |
 | `-e`, `--ext=<LIST>` | Comma-separated file extensions to scan. Default: `php`. |
 | `-V`, `--version` | Display version information. |
 | `-h`, `--help` | Display CLI help text. |
+
+### Report Output Naming
+
+The generated HTML report always ends with `-YYYY-MM-DD.html`:
+
+- **When `--output` is omitted:** writes `./php86-report-YYYY-MM-DD.html` in the current working directory.
+- **When `--output` is a file path:** uses the file name (without `.html`/`.htm`) as the report prefix, e.g. `--output=reports/myapp.html` writes `reports/myapp-YYYY-MM-DD.html`.
+- **When `--output` is a directory path:** chooses the report prefix based on the scan target:
+  1. **Single folder target** (or no target, scanning CWD): uses the folder name, e.g. `<dir>/<folder>-YYYY-MM-DD.html`.
+  2. **Single file target:** uses `<folder>-<filename>`, e.g. `src/App.php` writes `<dir>/src-App.php-YYYY-MM-DD.html`.
+  3. **Multiple targets:** uses the MD5 hash of all input targets, e.g. `<dir>/<md5>-YYYY-MM-DD.html`.
 
 ### Examples
 

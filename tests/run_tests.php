@@ -144,10 +144,10 @@ $cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg((string) $entryScript)
     . ' --output=' . escapeshellarg($tempReportDir);
 exec($cmd, $reportOut, $reportCode);
 
-$expectedReportFile = $tempReportDir . DIRECTORY_SEPARATOR . 'php86-report-' . date('Y-m-d') . '.html';
+$expectedReportFile = $tempReportDir . DIRECTORY_SEPARATOR . 'fixtures-' . date('Y-m-d') . '.html';
 $assert(
     $reportCode === 1 && is_file($expectedReportFile),
-    'CLI folder scan exits 1 (issues found) and writes HTML report with YYYY-MM-DD suffix'
+    'CLI folder scan with folder --output exits 1 and writes <folder>-YYYY-MM-DD.html'
 );
 
 $htmlContent = is_file($expectedReportFile) ? (string) file_get_contents($expectedReportFile) : '';
@@ -159,9 +159,80 @@ $assert(
     'HTML report includes breaks_sample.php & reference links, and omits clean_sample.php & ignored_break.php'
 );
 
-// Clean up temp report in system temp folder.
-if (is_file($expectedReportFile)) {
-    @unlink($expectedReportFile);
+// 5. Test --output as folder with single file target (<folder>-<file>-YYYY-MM-DD.html).
+$singleFileOut = [];
+$singleFileCode = 0;
+$cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg((string) $entryScript)
+    . ' ' . escapeshellarg($cleanFile)
+    . ' --output=' . escapeshellarg($tempReportDir);
+exec($cmd, $singleFileOut, $singleFileCode);
+
+$expectedSingleFileReport = $tempReportDir . DIRECTORY_SEPARATOR . 'fixtures-clean_sample.php-' . date('Y-m-d') . '.html';
+$assert(
+    $singleFileCode === 0 && is_file($expectedSingleFileReport),
+    'CLI single file scan with folder --output writes <folder>-<file>-YYYY-MM-DD.html'
+);
+
+// 6. Test --output as folder with multiple file targets (<md5>-YYYY-MM-DD.html).
+$multiTargets = [$breaksFile, $cleanFile];
+$multiOut = [];
+$multiCode = 0;
+$cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg((string) $entryScript)
+    . ' ' . escapeshellarg($multiTargets[0])
+    . ' ' . escapeshellarg($multiTargets[1])
+    . ' --output=' . escapeshellarg($tempReportDir);
+exec($cmd, $multiOut, $multiCode);
+
+$expectedMultiReport = $tempReportDir . DIRECTORY_SEPARATOR . md5(implode("\n", $multiTargets)) . '-' . date('Y-m-d') . '.html';
+$assert(
+    $multiCode === 1 && is_file($expectedMultiReport),
+    'CLI multiple file scan with folder --output writes <md5>-YYYY-MM-DD.html'
+);
+
+// 7. Test --output as file path (<name>-YYYY-MM-DD.html).
+$customFileOption = $tempReportDir . DIRECTORY_SEPARATOR . 'custom-audit.html';
+$customFileOut = [];
+$customFileCode = 0;
+$cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg((string) $entryScript)
+    . ' ' . escapeshellarg($cleanFile)
+    . ' --output=' . escapeshellarg($customFileOption);
+exec($cmd, $customFileOut, $customFileCode);
+
+$expectedCustomFileReport = $tempReportDir . DIRECTORY_SEPARATOR . 'custom-audit-' . date('Y-m-d') . '.html';
+$assert(
+    $customFileCode === 0 && is_file($expectedCustomFileReport),
+    'CLI file --output uses file name as report prefix (<name>-YYYY-MM-DD.html)'
+);
+
+// 8. Test missing --output writes ./php86-report-YYYY-MM-DD.html in current working directory.
+$origCwd = getcwd();
+chdir($tempReportDir);
+$defaultOut = [];
+$defaultCode = 0;
+$cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg((string) $entryScript)
+    . ' ' . escapeshellarg($cleanFile);
+exec($cmd, $defaultOut, $defaultCode);
+if (is_string($origCwd)) {
+    chdir($origCwd);
+}
+
+$expectedDefaultReport = $tempReportDir . DIRECTORY_SEPARATOR . 'php86-report-' . date('Y-m-d') . '.html';
+$assert(
+    $defaultCode === 0 && is_file($expectedDefaultReport),
+    'CLI without --output keeps default ./php86-report-YYYY-MM-DD.html'
+);
+
+// Clean up temp reports in system temp folder.
+foreach ([
+    $expectedReportFile,
+    $expectedSingleFileReport,
+    $expectedMultiReport,
+    $expectedCustomFileReport,
+    $expectedDefaultReport,
+] as $fileToRemove) {
+    if (is_file($fileToRemove)) {
+        @unlink($fileToRemove);
+    }
 }
 @rmdir($tempReportDir);
 

@@ -15,7 +15,7 @@ use Php86BreaksCheck\Scanner\Scanner;
  */
 class Application
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.0.1';
 
     /**
      * Runs the CLI application with raw $argv arguments.
@@ -68,7 +68,7 @@ class Application
             $collection['warnings']
         );
 
-        $reportPath = $this->resolveReportPath($options->outputPath);
+        $reportPath = $this->resolveReportPath($options->outputPath, $options->targets);
         $reportGenerator = new HtmlReportGenerator();
         $html = $reportGenerator->generate($result);
 
@@ -208,9 +208,10 @@ class Application
      * Resolves the HTML report output path, ensuring it always ends with a YYYY-MM-DD suffix.
      *
      * @param string $outputOption User-provided output path (file or directory) or empty string.
+     * @param array<int, string> $targets Target paths passed to the CLI.
      * @return string
      */
-    private function resolveReportPath(string $outputOption): string
+    private function resolveReportPath(string $outputOption, array $targets): string
     {
         $dateSuffix = date('Y-m-d');
         $defaultFilename = 'php86-report-' . $dateSuffix . '.html';
@@ -222,7 +223,8 @@ class Application
         }
 
         if (is_dir($outputOption) || str_ends_with($outputOption, '/') || str_ends_with($outputOption, '\\')) {
-            return rtrim($outputOption, '/\\') . DIRECTORY_SEPARATOR . $defaultFilename;
+            $prefix = $this->resolveFolderOutputPrefix($targets);
+            return rtrim($outputOption, '/\\') . DIRECTORY_SEPARATOR . $prefix . '-' . $dateSuffix . '.html';
         }
 
         $dir = dirname($outputOption);
@@ -244,6 +246,67 @@ class Application
         }
 
         return ($dir === '.' ? '' : $dir . DIRECTORY_SEPARATOR) . $stem . '.html';
+    }
+
+    /**
+     * Builds the report filename prefix when --output is a directory.
+     *
+     * @param array<int, string> $targets Target paths passed to the CLI.
+     * @return string
+     */
+    private function resolveFolderOutputPrefix(array $targets): string
+    {
+        if ($targets === []) {
+            return 'php86-report';
+        }
+
+        if (count($targets) > 1) {
+            return md5(implode("\n", $targets));
+        }
+
+        $target = $targets[0];
+        $realTarget = realpath($target);
+        $resolvedTarget = $realTarget !== false ? $realTarget : $target;
+        $trimmedTarget = rtrim($resolvedTarget, '/\\');
+
+        if (is_dir($resolvedTarget)) {
+            $folderName = $this->sanitizePrefix(basename($trimmedTarget));
+            return $folderName !== '' ? $folderName : 'php86-report';
+        }
+
+        $fileName = $this->sanitizePrefix(basename($trimmedTarget));
+        $parentDir = dirname($trimmedTarget);
+        if ($parentDir === '.' || $parentDir === '') {
+            $cwd = getcwd();
+            $parentDir = is_string($cwd) ? $cwd : '';
+        }
+        $parentName = $this->sanitizePrefix(basename(rtrim($parentDir, '/\\')));
+
+        if ($parentName !== '' && $fileName !== '') {
+            return $parentName . '-' . $fileName;
+        }
+
+        if ($fileName !== '') {
+            return $fileName;
+        }
+
+        return 'php86-report';
+    }
+
+    /**
+     * Sanitizes a string for safe use as a report filename prefix.
+     *
+     * @param string $value Raw prefix value.
+     * @return string
+     */
+    private function sanitizePrefix(string $value): string
+    {
+        $sanitized = preg_replace('/[\\\\\/:*?"<>|\x00-\x1F]+/', '-', $value);
+        if (!is_string($sanitized)) {
+            return '';
+        }
+
+        return trim($sanitized, ' .-');
     }
 
     /**
@@ -306,8 +369,14 @@ OPTIONS:
                           --ignore="vendor/**,node_modules/**,tests/fixtures/*"
                           -i "cache/*" -i "*.blade.php"
   -o, --output=<PATH>   Output path (file or directory) for the HTML report.
-                        Always receives the -YYYY-MM-DD.html suffix.
-                        Default: ./php86-report-YYYY-MM-DD.html
+                        Always receives the -YYYY-MM-DD.html suffix:
+                        - Omitted: ./php86-report-YYYY-MM-DD.html
+                        - File path: uses the file name as prefix
+                          (<name>-YYYY-MM-DD.html)
+                        - Directory path: prefixes by scan target:
+                          * Single folder: <folder>-YYYY-MM-DD.html
+                          * Single file: <folder>-<file>-YYYY-MM-DD.html
+                          * Multiple targets: <md5-of-targets>-YYYY-MM-DD.html
   -e, --ext=<LIST>      Comma-separated file extensions to scan.
                         Default: php
   -V, --version         Display version information.
