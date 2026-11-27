@@ -155,8 +155,9 @@ $assert(
     str_contains($htmlContent, 'breaks_sample.php')
     && !str_contains($htmlContent, 'clean_sample.php')
     && !str_contains($htmlContent, 'ignored_break.php')
-    && str_contains($htmlContent, 'https://github.com/php/php-src/blob/PHP-8.6/UPGRADING'),
-    'HTML report includes breaks_sample.php & reference links, and omits clean_sample.php & ignored_break.php'
+    && str_contains($htmlContent, 'https://github.com/php/php-src/blob/PHP-8.6/UPGRADING')
+    && str_contains($htmlContent, 'https://github.com/Rundiz/php86-breaks-checker'),
+    'HTML report includes breaks_sample.php, reference & repository links, and omits clean_sample.php & ignored_break.php'
 );
 
 // 5. Test --output as folder with single file target (<folder>-<file>-YYYY-MM-DD.html).
