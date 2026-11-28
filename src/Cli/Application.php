@@ -15,7 +15,7 @@ use Php86BreaksCheck\Scanner\Scanner;
  */
 class Application
 {
-    public const VERSION = '1.0.1';
+    public const VERSION = '1.0.2';
 
     /**
      * Runs the CLI application with raw $argv arguments.
