@@ -83,34 +83,60 @@ php php86bc.php --help
 
 ### Deprecated Functions, Constants & Methods
 - All 16 `mbregex` (Oniguruma) functions: `mb_ereg`, `mb_ereg_match`, `mb_ereg_replace`, `mb_ereg_replace_callback`, `mb_ereg_search*`, `mb_eregi`, `mb_eregi_replace`, `mb_regex_encoding`, `mb_regex_set_options`, `mb_split`.
+- The `MB_ONIGURUMA_VERSION` constant (direct access and `constant()`), plus the `mbstring.regex_retry_limit` and `mbstring.regex_stack_limit` INI directives when passed to `ini_set()`, `ini_alter()`, `ini_get()`, `ini_restore()`, or `get_cfg_var()`.
 - Type-check/cast aliases: `is_double()`, `is_long()`, `is_integer()`, `doubleval()`.
 - `metaphone()`, `strcoll()`, `SORT_LOCALE_STRING`.
 - `spl_classes()`, `spl_object_hash()`.
 - `mysqli_get_charset()`, `mysqli::get_charset()`, `mysqli_stmt_init()`, `mysqli::stmt_init()`, and `new mysqli_stmt($conn)` without `$query`.
 - `php://filter/` URLs with more than 16 chained filters.
-- `SessionHandlerInterface` implementations missing `create_sid()` or `validateId()`, and `SessionHandler::validateId()` overrides missing a return type.
+- `SessionHandlerInterface` implementations missing `create_sid()` or `validateId()`, passing same-file or inline anonymous handler objects missing `create_sid()` or `validateId()` to `session_set_save_handler()`, and `SessionHandler::validateId()` overrides missing a return type.
 - Deprecated `ArrayIterator` methods (`getFlags`, `setFlags`, `asort`, `ksort`, `uasort`, `uksort`, `natsort`, `natcasesort`, `serialize`, `unserialize`).
 - Deprecated `SplFileObject` CSV methods (`fgetcsv`, `fputcsv`, `setCsvControl`, `getCsvControl`).
-- Passing objects to `array_walk()`, `array_walk_recursive()`, `http_build_query()`, `mb_convert_variables()`, `deflate_init()`, or `inflate_init()`.
+- Passing objects to `array_walk()`, `array_walk_recursive()`, `http_build_query()` (including nested objects inside array literals), `mb_convert_variables()`, `deflate_init()`, `inflate_init()`, or as `$params` in `stream_filter_append()` / `stream_filter_prepend()` for the `bzip2.compress`, `bzip2.decompress`, `zlib.deflate`, and `zlib.inflate` stream filters.
+- Using lossy float right operands with GMP shift (`<<`, `>>`, `<<=`, `>>=`) and exponentiation (`**`, `**=`) operators.
 - Subclasses of `DateTime`, `DateTimeImmutable`, `DateTimeZone`, `DateInterval`, and `DatePeriod` overriding methods that gained tentative `static` return types.
 
 ### Backward Incompatible Changes & Global Conflicts
-- Global (non-namespaced) function declarations conflicting with newly added PHP 8.6 functions (including `clamp()`, `grapheme_strrev()`, `mysqli_quote_string()`, `stream_last_errors()`, `stream_clear_errors()`, etc.).
-- Global (non-namespaced) class/enum declarations conflicting with newly added PHP 8.6 global classes/enums (`SortDirection`, `StreamError`, `StreamException`, `StreamErrorStore`, `StreamErrorMode`, `StreamErrorCode`, `StreamPollHandle`, `IntlNumberRangeFormatter`, etc.).
+- Global (non-namespaced) function declarations conflicting with newly added PHP 8.6 functions (including `clamp()`, `grapheme_strrev()`, `mysqli_quote_string()`, `stream_last_errors()`, `stream_clear_errors()`, the 42 new `sodium_*` functions, etc.), plus built-in namespaced function conflicts (`Uri\WhatWg\url_percent_encode()`).
+- Global and built-in namespaced class/interface/enum declarations conflicting with newly added PHP 8.6 symbols (`SortDirection`, `StreamError`, `StreamException`, `StreamErrorStore`, `StreamErrorMode`, `StreamErrorCode`, `StreamPollHandle`, `IntlNumberRangeFormatter`, `Time\*`, `Openssl\*`, `Snmp\*`, `Io\Poll\*`, `Uri\Rfc3986\UriBuilder`, `Uri\WhatWg\UrlBuilder`, `Uri\WhatWg\UrlPercentEncodingMode`, etc.).
+- Unguarded global constant declarations (`const` or `define()` without an enclosing `defined()` guard) conflicting with newly added PHP 8.6 global constants (`ARRAY_FILTER_USE_VALUE`, `AF_UNSPEC`, `EAI_*`, `MYSQLI_OPT_COMPRESS`, `CURLINFO_SIZE_DELIVERED`, `CURLOPT_SEEKFUNCTION`, `CURL_SEEKFUNC_*`, `CURL_READFUNC_ABORT`, `OPENSSL_RSA_PSS_SALTLEN_*`, `STREAM_CRYPTO_STATUS_*`, `TCP_USER_TIMEOUT`, `SO_DETACH_REUSEPORT_BPF`, `SODIUM_CRYPTO_*`).
 - `unpack()` format strings with `<` or `>` immediately after a format code.
 - `setlocale()` invalid array argument combinations.
 - `linkinfo('')` with an empty string.
 - `stream_context_set_default()` with `error_mode`, `error_store`, or `error_handler`.
-- Invalid literal flags/ranges for `array_filter()`, `array_change_key_case()`, `scandir()`, `pcntl_alarm()`, and `pcntl_exec()`.
+- Invalid literal flags/ranges for `array_filter()`, `array_change_key_case()`, `pathinfo()`, `scandir()`, `sleep()`, `usleep()`, `number_format()`, `shmop_open()`, `shm_attach()`, `pcntl_alarm()` (negative or `> UINT_MAX`), `pcntl_exec()`, and `IntlBreakIterator::getLocale()`.
 - `SoapClient` / `SoapServer` `"classmap"` option containing integer keys or non-array values.
-- `serialize()` on `ZipArchive`, and `ZipArchive::extractTo()` with non-string entries in `$files`.
+- `serialize()` on `ZipArchive`, `ZipArchive::extractTo()` with non-string entries in `$files`, and `ZipArchive::addGlob()` / `ZipArchive::addPattern()` invalid `$options` types (`remove_all_path`, `comp_method`, `comp_flags`, `enc_method`).
 - `deflate_init()` / `inflate_init()` non-int literal values for `level`, `memory`, `window`, or `strategy`.
-- `Phar::addEmptyDir('/.phar')`.
-- `session_encode() === false` / `!== false` comparisons (now returns `""` for empty sessions).
-- External writes to `DOMNode`/`DOMDocument`/`DOMEntity` `public private(set)` properties.
+- `Phar::addEmptyDir('/.phar')` and `Phar::mungServer()` with invalid server variable names.
+- `session_encode() === false` / `!== false` comparisons (now returns `""` for empty sessions), NUL bytes in `ini_set()`/`ini_alter()` for `session.cookie_path`/`session.cookie_domain`/`session.cache_limiter`, and `SessionHandler` subclasses overriding `open()` without calling `parent::open()`.
+- `ini_set()` / `ini_alter()` setting `mysqli.default_port` outside `0..65535`.
+- External writes to legacy `DOM*` `public private(set)` properties (`DOMNode`, `DOMDocument`, `DOMElement`, `DOMAttr`, `DOMCharacterData`, `DOMText`, `DOMCdataSection`, `DOMComment`, `DOMDocumentType`, `DOMEntity`, `DOMEntityReference`, `DOMNotation`, `DOMProcessingInstruction`, `DOMDocumentFragment`, `DOMNodeList`, `DOMNamedNodeMap`, `DOMXPath`) and negative / `> INT_MAX` integer literal indexes on `Dom\DtdNamedNodeMap`.
+- Writing to or unsetting `readonly` `$name` / `$class` properties on `ReflectionProperty` and other built-in `Reflection*` classes (`ReflectionClass`, `ReflectionClassConstant`, `ReflectionMethod`, `ReflectionFunctionAbstract`, `ReflectionParameter`, `ReflectionExtension`, `ReflectionZendExtension`, `ReflectionAttribute`, `ReflectionConstant`, and their subclasses).
 - `clone` on COM `variant` objects.
-- `IntlBreakIterator::getPartsIterator()` passed a string literal argument.
-- NUL bytes in string literals passed to functions that now throw `ValueError` (`getenv`, `putenv`, `dl`, `openlog`, `parse_str`, `setlocale`, `proc_open`, `session_module_name`, `SimpleXMLElement`, `file_exists`, `stat`, `lstat`, etc.).
+- `IntlBreakIterator::getPartsIterator()` passed a string literal argument, and `UConverter::transcode()` with `from_subst` / `to_subst` option strings longer than 127 bytes.
+- `socket_set_option()` / `socket_setopt()` with `SO_ATTACH_REUSEPORT_CBPF` using a non-`SOL_SOCKET` level or non-int `$value`.
+- GD argument literal type validation for `imagesetstyle()`, `imagefilter()` (`IMG_FILTER_CONVOLUTION`), `imagecrop()`, and `imageaffinematrixget()`.
+- `curl_setopt()` / `curl_setopt_array()` with inline `CURLOPT_READFUNCTION` closures returning invalid integer literals (anything other than `0`, `CURL_READFUNC_ABORT`, or `CURL_READFUNC_PAUSE`).
+- Negative integer literals for GMP unsigned long arguments (`gmp_fact()`, `gmp_pow()`, `gmp_binomial()`, `gmp_root()`, `gmp_rootrem()`, and GMP `<<`, `>>`, `**` operators), plus NUL bytes in string literals passed to `new GMP()` and GMP integer-parsing functions (excluding binary `gmp_import()`).
+- NUL bytes in string literals passed to functions that now throw `ValueError` (`getenv`, `putenv`, `dl`, `openlog`, `parse_str`, `setlocale` including array/variadic arguments, `proc_open`, `session_module_name`, `SimpleXMLElement`, `file_exists`, `is_writable`/`is_writeable`, `stat`, `lstat`, etc.).
+
+## What Is Not Checked
+
+To keep reports concise and free of false-positive noise, PHP 8.6 changes that depend on runtime values, INI configuration, external data, or cross-file type/inheritance graphs are intentionally not flagged:
+
+- **`trim()`, `ltrim()`, and `rtrim()` form-feed (`\f`) trimming:** PHP 8.6 strips `\f` by default when no custom `$characters` list is provided. Flagging every `trim()` call on dynamic strings would flood reports with noise.
+- **`ReflectionProperty::setValue()` and `ReflectionProperty::setRawValue()` with unrelated objects:** Verifying whether the passed object is an instance or subclass of the property's declaring class requires runtime types or a full cross-file inheritance resolver.
+- **`ReflectionMethod::invoke()` and `ReflectionMethod::invokeArgs()` passing an object for static methods:** Determining whether a reflected method is static and whether the object argument is non-null generally requires runtime state or cross-file class analysis.
+- **Session INI defaults & runtime behavior:** `session.use_strict_mode`, `session.cookie_httponly`, and `session.cookie_samesite` default value changes are runtime/`php.ini` configuration changes, and `session.lazy_write` calling `updateTimestamp()` instead of `write()` for empty sessions depends on runtime session state.
+- **Core, Standard & PCRE runtime behavioral changes:** `foreach` by-reference compaction order, `??`/`empty()` on magic properties materialized by `__isset()`, `array_intersect()` string conversion order/timing and stateful `__toString()` side effects, `base_convert()`/`bindec()`/`hexdec()`/`octdec()` imprecise-conversion notices, `preg_grep()` returning `false` on PCRE errors, `fclose()`/`file_put_contents()`/`copy()` flush/close `false` returns, `ReflectionClassConstant::__toString()`/`ReflectionConstant::__toString()` boolean formatting (`true`/`false`), narrowed built-in return types (`filter_var_array`, `ldap_free_result`, `readline_completion_function`, `socket_cmsg_space`, `header_register_callback`, `register_tick_function`, `zip_entry_close`), and hard OOM `abort()` (exit code `134`).
+- **Extension runtime behavior & exception changes:**
+  - **SPL:** `SplFileObject` line-caching and EOF changes (`next()`, `fgets()`, `current()`, `seek()`, `key()`), `SplObjectStorage::getHash()` mutation errors, and `DirectoryIterator::key()`/`current()` return type updates.
+  - **Intl:** Non-stringable timezone `TypeError` (vs `Error`), `IntlIterator::current()` returning `null`, `MessageFormatter::parse()`/`parseMessage()` returning `PHP_INT_MIN` as `int`, `IntlDateFormatter::parse()`/`localtime()` by-reference `$offset` `TypeError`, and `Collator::sort()`/`asort()` UTF-8/UTF-16 conversion error reporting.
+  - **Other extensions:** `ftp_nb_*()` throwing `Error` when already transferring; `sodium_crypto_pwhash*()` throwing `ValueError` instead of `SodiumException` on out-of-range arguments; `PDO_PGSQL` persistent connection session-state reset and `pg_fetch_object()` error ordering; `Uri\WhatWg\Url` error ordering and `$softErrors` reset; Phar auto-interpretation requiring `.phar` in the filename extension; `SO_ATTACH_REUSEPORT_CBPF` detach behavior when `$value` is `0`; and error message text changes (`ResourceBundle::get()`, `gmp_powm()`, SOAP encoding errors).
+- **External data, INI & platform-specific changes:** Fileinfo detecting TrueType fonts as `font/ttf` instead of `font/sfnt` and `file 5.48` magic database rebuilds; external WSDL/XML Schema integer/occurrence validation in SOAP; Mbstring Unicode 18.0 tables and `mbstring.detect_order` runtime `ini_set()` behavior; Windows `DOMDocument::$documentURI` native path format (libxml2 2.15.3); and `PHP_OS_FAMILY` adding `'AIX'`.
+- **Dynamic / cross-file arguments to static checks:** Runtime NUL bytes, dynamically built `php://filter/` URLs or `unpack()` format strings, dynamic flags/ranges, untyped or cross-file variables passed to object-parameter checks (`array_walk*()`, `http_build_query()`, `mb_convert_variables()`, `deflate_init()`, `inflate_init()`, `stream_filter_*()`, `session_set_save_handler()`), and non-inline callbacks passed to `CURLOPT_READFUNCTION`.
+- **Pre-PHP 8.6 deprecations and removals:** Features deprecated in PHP 8.5 or earlier (such as `ReflectionProperty::setAccessible()`, deprecated in PHP 8.5) are intentionally out of scope.
 
 ## Reference Resources
 

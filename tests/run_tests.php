@@ -23,6 +23,7 @@ $assert = static function (bool $condition, string $label) use (&$testsPassed, &
 
 $fixturesDir = __DIR__ . '/fixtures';
 $breaksFile = $fixturesDir . '/breaks_sample.php';
+$namespacedBreaksFile = $fixturesDir . '/namespaced_breaks_sample.php';
 $cleanFile = $fixturesDir . '/clean_sample.php';
 
 // 1. Test clean_sample.php produces ZERO findings (no junk).
@@ -41,8 +42,8 @@ if ($cleanResult->getTotalFindings() > 0) {
     }
 }
 
-// 2. Test breaks_sample.php detects all expected PHP 8.6 rule IDs.
-$breaksResult = $scanner->scanFiles([$breaksFile], [$breaksFile], []);
+// 2. Test breaks_sample.php and namespaced_breaks_sample.php detect all expected PHP 8.6 rule IDs.
+$breaksResult = $scanner->scanFiles([$breaksFile, $namespacedBreaksFile], [$breaksFile, $namespacedBreaksFile], []);
 $foundRules = [];
 foreach ($breaksResult->findingsByFile as $findings) {
     foreach ($findings as $f) {
@@ -55,16 +56,23 @@ $expectedRules = [
     'core.identifier_underscore',
     'core.function_named_readonly',
     'standard.new_global_function_conflict',
+    'standard.new_namespaced_function_conflict',
     'standard.new_global_class_conflict',
+    'standard.new_namespaced_class_conflict',
+    'standard.new_global_constant_conflict',
     'core.const_namespace',
     'core.construct_destruct_return_value',
     'core.construct_destruct_generator',
     'core.debuginfo_nullable_return',
     'core.return_in_finally',
     'session.handler_missing_methods',
+    'session.set_save_handler_missing_methods',
     'core.define_third_arg',
     'core.is_a_string_not_allowed',
+    'gmp.operator_lossy_float',
     'mbstring.mbregex',
+    'mbstring.oniguruma_version_constant',
+    'mbstring.mbregex_ini_directive',
     'standard.deprecated_aliases',
     'standard.metaphone',
     'standard.strcoll',
@@ -77,6 +85,8 @@ $expectedRules = [
     'spl.arrayiterator_deprecated_methods',
     'spl.splfileobject_csv_methods',
     'standard.object_param_deprecated',
+    'standard.http_build_query_nested_object',
+    'streams.filter_object_param_deprecated',
     'zlib.init_non_int_option',
     'standard.php_filter_chain_limit',
     'standard.unpack_endianness_modifier',
@@ -88,6 +98,28 @@ $expectedRules = [
     'zip.serialize_ziparchive',
     'zip.extractto_non_string',
     'session.encode_false_check',
+    'session.ini_nul_byte',
+    'session.handler_open_missing_parent_call',
+    'reflection.readonly_property_write',
+    'standard.pathinfo_invalid_flags',
+    'standard.sleep_out_of_range',
+    'standard.usleep_out_of_range',
+    'standard.number_format_decimals_range',
+    'standard.nul_byte_value_error',
+    'shm.key_out_of_range',
+    'pcntl.alarm_out_of_range',
+    'phar.mungserver_invalid_entry',
+    'zip.addglob_pattern_invalid_option',
+    'sockets.so_attach_reuseport_cbpf',
+    'intl.breakiterator_getlocale_invalid_type',
+    'intl.uconverter_subst_too_long',
+    'gmp.unsigned_long_out_of_range',
+    'gmp.nul_byte_value_error',
+    'gd.invalid_argument_type',
+    'curl.readfunction_invalid_return',
+    'dom.dtdnamednodemap_invalid_index',
+    'dom.readonly_asymmetric_visibility',
+    'mysqli.default_port_out_of_range',
 ];
 
 $missingRules = [];

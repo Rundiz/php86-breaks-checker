@@ -59,7 +59,7 @@ class RuleRegistry
             [
                 'title' => 'RFC: Deprecate mbregex (EOL Oniguruma)',
                 'url' => self::URL_RFC_ONIGURUMA,
-                'description' => 'Deprecation of all mb_ereg*, mb_eregi*, mb_regex_*, and mb_split() functions.',
+                'description' => 'Deprecation of all mb_ereg*, mb_eregi*, mb_regex_*, and mb_split() functions, the MB_ONIGURUMA_VERSION constant, and the mbstring.regex_retry_limit / mbstring.regex_stack_limit INI directives.',
             ],
             [
                 'title' => 'RFC: Deprecate returning values / generators in __construct() and __destruct()',
@@ -122,6 +122,34 @@ class RuleRegistry
     }
 
     /**
+     * Returns deprecated mbregex INI directive names.
+     *
+     * @return array<int, string>
+     */
+    public static function getDeprecatedMbregexIniDirectives(): array
+    {
+        return [
+            'mbstring.regex_retry_limit',
+            'mbstring.regex_stack_limit',
+        ];
+    }
+
+    /**
+     * Returns stream filters whose object $params argument is deprecated in PHP 8.6.
+     *
+     * @return array<string, string> Map of filter name => category name.
+     */
+    public static function getDeprecatedObjectParamStreamFilters(): array
+    {
+        return [
+            'bzip2.compress' => 'BZ2',
+            'bzip2.decompress' => 'BZ2',
+            'zlib.deflate' => 'Zlib',
+            'zlib.inflate' => 'Zlib',
+        ];
+    }
+
+    /**
      * Returns newly introduced PHP 8.6 global function names (lowercase) that can conflict with userland declarations.
      *
      * @return array<int, string>
@@ -140,9 +168,63 @@ class RuleRegistry
             'snmp_set_mib_option',
             'snmp_set_output_option',
             'snmp_set_string_output_format',
+            'sodium_bin2ip',
+            'sodium_crypto_ipcrypt_decrypt',
+            'sodium_crypto_ipcrypt_encrypt',
+            'sodium_crypto_ipcrypt_keygen',
+            'sodium_crypto_ipcrypt_nd_decrypt',
+            'sodium_crypto_ipcrypt_nd_encrypt',
+            'sodium_crypto_ipcrypt_nd_keygen',
+            'sodium_crypto_ipcrypt_ndx_decrypt',
+            'sodium_crypto_ipcrypt_ndx_encrypt',
+            'sodium_crypto_ipcrypt_ndx_keygen',
+            'sodium_crypto_ipcrypt_pfx_decrypt',
+            'sodium_crypto_ipcrypt_pfx_encrypt',
+            'sodium_crypto_ipcrypt_pfx_keygen',
+            'sodium_crypto_kem_dec',
+            'sodium_crypto_kem_enc',
+            'sodium_crypto_kem_keypair',
+            'sodium_crypto_kem_mlkem768_dec',
+            'sodium_crypto_kem_mlkem768_enc',
+            'sodium_crypto_kem_mlkem768_keypair',
+            'sodium_crypto_kem_mlkem768_publickey',
+            'sodium_crypto_kem_mlkem768_secretkey',
+            'sodium_crypto_kem_mlkem768_seed_keypair',
+            'sodium_crypto_kem_publickey',
+            'sodium_crypto_kem_secretkey',
+            'sodium_crypto_kem_seed_keypair',
+            'sodium_crypto_xof_shake128',
+            'sodium_crypto_xof_shake128_init',
+            'sodium_crypto_xof_shake128_squeeze',
+            'sodium_crypto_xof_shake128_update',
+            'sodium_crypto_xof_shake256',
+            'sodium_crypto_xof_shake256_init',
+            'sodium_crypto_xof_shake256_squeeze',
+            'sodium_crypto_xof_shake256_update',
+            'sodium_crypto_xof_turboshake128',
+            'sodium_crypto_xof_turboshake128_init',
+            'sodium_crypto_xof_turboshake128_squeeze',
+            'sodium_crypto_xof_turboshake128_update',
+            'sodium_crypto_xof_turboshake256',
+            'sodium_crypto_xof_turboshake256_init',
+            'sodium_crypto_xof_turboshake256_squeeze',
+            'sodium_crypto_xof_turboshake256_update',
+            'sodium_ip2bin',
             'stream_clear_errors',
             'stream_last_errors',
             'stream_socket_get_crypto_status',
+        ];
+    }
+
+    /**
+     * Returns newly introduced PHP 8.6 built-in namespaced function names (lowercase FQFN).
+     *
+     * @return array<int, string>
+     */
+    public static function getNewNamespacedFunctions(): array
+    {
+        return [
+            'uri\\whatwg\\url_percent_encode',
         ];
     }
 
@@ -166,6 +248,122 @@ class RuleRegistry
             'streamerrorstore',
             'streamexception',
             'streampollhandle',
+        ];
+    }
+
+    /**
+     * Returns newly introduced PHP 8.6 built-in namespaced class/interface/enum names (lowercase FQCN).
+     *
+     * @return array<int, string>
+     */
+    public static function getNewNamespacedClasses(): array
+    {
+        return [
+            'io\\ioexception',
+            'io\\poll\\backend',
+            'io\\poll\\backendunavailableexception',
+            'io\\poll\\context',
+            'io\\poll\\event',
+            'io\\poll\\failedcontextinitializationexception',
+            'io\\poll\\failedhandleaddexception',
+            'io\\poll\\failedpolloperationexception',
+            'io\\poll\\failedpollwaitexception',
+            'io\\poll\\failedwatchermodificationexception',
+            'io\\poll\\handle',
+            'io\\poll\\handlealreadywatchedexception',
+            'io\\poll\\inactivewatcherexception',
+            'io\\poll\\invalidhandleexception',
+            'io\\poll\\pollexception',
+            'io\\poll\\watcher',
+            'openssl\\opensslexception',
+            'openssl\\psk',
+            'openssl\\session',
+            'snmp\\mib',
+            'snmp\\oidoutput',
+            'snmp\\output',
+            'snmp\\stringoutput',
+            'time\\duration',
+            'time\\timeexception',
+            'uri\\rfc3986\\uribuilder',
+            'uri\\whatwg\\urlbuilder',
+            'uri\\whatwg\\urlpercentencodingmode',
+        ];
+    }
+
+    /**
+     * Returns newly introduced PHP 8.6 global constant names (case-sensitive).
+     *
+     * @return array<int, string>
+     */
+    public static function getNewGlobalConstants(): array
+    {
+        return [
+            'AF_UNSPEC',
+            'ARRAY_FILTER_USE_VALUE',
+            'CURLINFO_SIZE_DELIVERED',
+            'CURLOPT_SEEKFUNCTION',
+            'CURL_READFUNC_ABORT',
+            'CURL_SEEKFUNC_CANTSEEK',
+            'CURL_SEEKFUNC_FAIL',
+            'CURL_SEEKFUNC_OK',
+            'EAI_ADDRFAMILY',
+            'EAI_AGAIN',
+            'EAI_ALLDONE',
+            'EAI_BADFLAGS',
+            'EAI_CANCELED',
+            'EAI_FAIL',
+            'EAI_FAMILY',
+            'EAI_IDN_ENCODE',
+            'EAI_INPROGRESS',
+            'EAI_INTR',
+            'EAI_NODATA',
+            'EAI_NONAME',
+            'EAI_NOTCANCELED',
+            'EAI_OVERFLOW',
+            'EAI_SERVICE',
+            'EAI_SOCKTYPE',
+            'EAI_SYSTEM',
+            'MYSQLI_OPT_COMPRESS',
+            'OPENSSL_RSA_PSS_SALTLEN_AUTO',
+            'OPENSSL_RSA_PSS_SALTLEN_DIGEST',
+            'OPENSSL_RSA_PSS_SALTLEN_MAX',
+            'SODIUM_CRYPTO_IPCRYPT_BYTES',
+            'SODIUM_CRYPTO_IPCRYPT_KEYBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_NDX_INPUTBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_NDX_KEYBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_NDX_OUTPUTBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_NDX_TWEAKBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_ND_INPUTBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_ND_KEYBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_ND_OUTPUTBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_ND_TWEAKBYTES',
+            'SODIUM_CRYPTO_IPCRYPT_PFX_BYTES',
+            'SODIUM_CRYPTO_IPCRYPT_PFX_KEYBYTES',
+            'SODIUM_CRYPTO_KEM_CIPHERTEXTBYTES',
+            'SODIUM_CRYPTO_KEM_KEYPAIRBYTES',
+            'SODIUM_CRYPTO_KEM_MLKEM768_CIPHERTEXTBYTES',
+            'SODIUM_CRYPTO_KEM_MLKEM768_KEYPAIRBYTES',
+            'SODIUM_CRYPTO_KEM_MLKEM768_PUBLICKEYBYTES',
+            'SODIUM_CRYPTO_KEM_MLKEM768_SECRETKEYBYTES',
+            'SODIUM_CRYPTO_KEM_MLKEM768_SEEDBYTES',
+            'SODIUM_CRYPTO_KEM_MLKEM768_SHAREDSECRETBYTES',
+            'SODIUM_CRYPTO_KEM_PUBLICKEYBYTES',
+            'SODIUM_CRYPTO_KEM_SECRETKEYBYTES',
+            'SODIUM_CRYPTO_KEM_SEEDBYTES',
+            'SODIUM_CRYPTO_KEM_SHAREDSECRETBYTES',
+            'SODIUM_CRYPTO_XOF_SHAKE128_BLOCKBYTES',
+            'SODIUM_CRYPTO_XOF_SHAKE128_STATEBYTES',
+            'SODIUM_CRYPTO_XOF_SHAKE256_BLOCKBYTES',
+            'SODIUM_CRYPTO_XOF_SHAKE256_STATEBYTES',
+            'SODIUM_CRYPTO_XOF_TURBOSHAKE128_BLOCKBYTES',
+            'SODIUM_CRYPTO_XOF_TURBOSHAKE128_STATEBYTES',
+            'SODIUM_CRYPTO_XOF_TURBOSHAKE256_BLOCKBYTES',
+            'SODIUM_CRYPTO_XOF_TURBOSHAKE256_STATEBYTES',
+            'SO_DETACH_REUSEPORT_BPF',
+            'STREAM_CRYPTO_STATUS_NONE',
+            'STREAM_CRYPTO_STATUS_WANT_READ',
+            'STREAM_CRYPTO_STATUS_WANT_WRITE',
+            'TCP_USER_TIMEOUT',
         ];
     }
 
@@ -231,6 +429,7 @@ class RuleRegistry
             'is_link' => 0,
             'is_readable' => 0,
             'is_writable' => 0,
+            'is_writeable' => 0,
             'lstat' => 0,
             'openlog' => 0,
             'parse_str' => 0,
@@ -273,6 +472,286 @@ class RuleRegistry
             ],
             'dateperiod' => [
                 '__set_state',
+            ],
+        ];
+    }
+
+    /**
+     * Returns Reflection* classes and their public properties that became readonly in PHP 8.6.
+     *
+     * @return array<string, array{class: string, properties: array<int, string>}> Map of lowercase class name => display name and readonly property names.
+     */
+    public static function getReadonlyReflectionProperties(): array
+    {
+        return [
+            'reflectionattribute' => [
+                'class' => 'ReflectionAttribute',
+                'properties' => ['name'],
+            ],
+            'reflectionclass' => [
+                'class' => 'ReflectionClass',
+                'properties' => ['name'],
+            ],
+            'reflectionclassconstant' => [
+                'class' => 'ReflectionClassConstant',
+                'properties' => ['name', 'class'],
+            ],
+            'reflectionconstant' => [
+                'class' => 'ReflectionConstant',
+                'properties' => ['name'],
+            ],
+            'reflectionenum' => [
+                'class' => 'ReflectionEnum',
+                'properties' => ['name'],
+            ],
+            'reflectionenumbackedcase' => [
+                'class' => 'ReflectionEnumBackedCase',
+                'properties' => ['name', 'class'],
+            ],
+            'reflectionenumunitcase' => [
+                'class' => 'ReflectionEnumUnitCase',
+                'properties' => ['name', 'class'],
+            ],
+            'reflectionextension' => [
+                'class' => 'ReflectionExtension',
+                'properties' => ['name'],
+            ],
+            'reflectionfunction' => [
+                'class' => 'ReflectionFunction',
+                'properties' => ['name'],
+            ],
+            'reflectionfunctionabstract' => [
+                'class' => 'ReflectionFunctionAbstract',
+                'properties' => ['name'],
+            ],
+            'reflectionmethod' => [
+                'class' => 'ReflectionMethod',
+                'properties' => ['name', 'class'],
+            ],
+            'reflectionobject' => [
+                'class' => 'ReflectionObject',
+                'properties' => ['name'],
+            ],
+            'reflectionparameter' => [
+                'class' => 'ReflectionParameter',
+                'properties' => ['name'],
+            ],
+            'reflectionproperty' => [
+                'class' => 'ReflectionProperty',
+                'properties' => ['name', 'class'],
+            ],
+            'reflectionzendextension' => [
+                'class' => 'ReflectionZendExtension',
+                'properties' => ['name'],
+            ],
+        ];
+    }
+
+    /**
+     * Returns GMP functions whose string integer arguments reject NUL bytes in PHP 8.6 (excluding binary gmp_import()).
+     *
+     * @return array<string, array<int, int>> Map of lowercase function name => list of 0-based arg indices.
+     */
+    public static function getGmpNulByteStrictFunctions(): array
+    {
+        return [
+            'gmp_abs' => [0],
+            'gmp_add' => [0, 1],
+            'gmp_and' => [0, 1],
+            'gmp_binomial' => [0],
+            'gmp_cmp' => [0, 1],
+            'gmp_com' => [0],
+            'gmp_div' => [0, 1],
+            'gmp_div_q' => [0, 1],
+            'gmp_div_qr' => [0, 1],
+            'gmp_div_r' => [0, 1],
+            'gmp_divexact' => [0, 1],
+            'gmp_fact' => [0],
+            'gmp_gcd' => [0, 1],
+            'gmp_gcdext' => [0, 1],
+            'gmp_hamdist' => [0, 1],
+            'gmp_init' => [0],
+            'gmp_intval' => [0],
+            'gmp_invert' => [0, 1],
+            'gmp_jacobi' => [0, 1],
+            'gmp_kronecker' => [0, 1],
+            'gmp_lcm' => [0, 1],
+            'gmp_legendre' => [0, 1],
+            'gmp_mod' => [0, 1],
+            'gmp_mul' => [0, 1],
+            'gmp_neg' => [0],
+            'gmp_nextprime' => [0],
+            'gmp_or' => [0, 1],
+            'gmp_perfect_power' => [0],
+            'gmp_perfect_square' => [0],
+            'gmp_popcount' => [0],
+            'gmp_pow' => [0],
+            'gmp_powm' => [0, 1, 2],
+            'gmp_powm_sec' => [0, 1, 2],
+            'gmp_prevprime' => [0],
+            'gmp_prob_prime' => [0],
+            'gmp_random_range' => [0, 1],
+            'gmp_root' => [0],
+            'gmp_rootrem' => [0],
+            'gmp_scan0' => [0],
+            'gmp_scan1' => [0],
+            'gmp_sign' => [0],
+            'gmp_sqrt' => [0],
+            'gmp_sqrtrem' => [0],
+            'gmp_strval' => [0],
+            'gmp_sub' => [0, 1],
+            'gmp_testbit' => [0],
+            'gmp_xor' => [0, 1],
+        ];
+    }
+
+    /**
+     * Returns legacy DOM classes and their @readonly properties that became public private(set) in PHP 8.6.
+     *
+     * @return array<string, array{class: string, properties: array<int, string>}> Map of lowercase class name => display name and private(set) property names.
+     */
+    public static function getDomPrivateSetProperties(): array
+    {
+        $domNodeProps = [
+            'nodeName',
+            'nodeType',
+            'parentNode',
+            'parentElement',
+            'childNodes',
+            'firstChild',
+            'lastChild',
+            'previousSibling',
+            'nextSibling',
+            'attributes',
+            'isConnected',
+            'ownerDocument',
+            'namespaceURI',
+            'localName',
+            'baseURI',
+        ];
+        $domCharacterDataProps = array_merge($domNodeProps, [
+            'length',
+            'previousElementSibling',
+            'nextElementSibling',
+        ]);
+        $domTextProps = array_merge($domCharacterDataProps, [
+            'wholeText',
+        ]);
+
+        return [
+            'domnode' => [
+                'class' => 'DOMNode',
+                'properties' => $domNodeProps,
+            ],
+            'domdocument' => [
+                'class' => 'DOMDocument',
+                'properties' => array_merge($domNodeProps, [
+                    'doctype',
+                    'implementation',
+                    'documentElement',
+                    'actualEncoding',
+                    'xmlEncoding',
+                    'config',
+                    'childElementCount',
+                    'firstElementChild',
+                    'lastElementChild',
+                ]),
+            ],
+            'domelement' => [
+                'class' => 'DOMElement',
+                'properties' => array_merge($domNodeProps, [
+                    'tagName',
+                    'schemaTypeInfo',
+                    'childElementCount',
+                    'firstElementChild',
+                    'lastElementChild',
+                    'previousElementSibling',
+                    'nextElementSibling',
+                ]),
+            ],
+            'domattr' => [
+                'class' => 'DOMAttr',
+                'properties' => array_merge($domNodeProps, [
+                    'name',
+                    'specified',
+                    'ownerElement',
+                    'schemaTypeInfo',
+                ]),
+            ],
+            'domcharacterdata' => [
+                'class' => 'DOMCharacterData',
+                'properties' => $domCharacterDataProps,
+            ],
+            'domtext' => [
+                'class' => 'DOMText',
+                'properties' => $domTextProps,
+            ],
+            'domcdatasection' => [
+                'class' => 'DOMCdataSection',
+                'properties' => $domTextProps,
+            ],
+            'domcomment' => [
+                'class' => 'DOMComment',
+                'properties' => $domCharacterDataProps,
+            ],
+            'domdocumenttype' => [
+                'class' => 'DOMDocumentType',
+                'properties' => array_merge($domNodeProps, [
+                    'name',
+                    'entities',
+                    'notations',
+                    'publicId',
+                    'systemId',
+                    'internalSubset',
+                ]),
+            ],
+            'domentity' => [
+                'class' => 'DOMEntity',
+                'properties' => array_merge($domNodeProps, [
+                    'publicId',
+                    'systemId',
+                    'notationName',
+                    'actualEncoding',
+                    'encoding',
+                    'version',
+                ]),
+            ],
+            'domentityreference' => [
+                'class' => 'DOMEntityReference',
+                'properties' => $domNodeProps,
+            ],
+            'domnotation' => [
+                'class' => 'DOMNotation',
+                'properties' => array_merge($domNodeProps, [
+                    'publicId',
+                    'systemId',
+                ]),
+            ],
+            'domprocessinginstruction' => [
+                'class' => 'DOMProcessingInstruction',
+                'properties' => array_merge($domNodeProps, [
+                    'target',
+                ]),
+            ],
+            'domdocumentfragment' => [
+                'class' => 'DOMDocumentFragment',
+                'properties' => array_merge($domNodeProps, [
+                    'childElementCount',
+                    'firstElementChild',
+                    'lastElementChild',
+                ]),
+            ],
+            'domnodelist' => [
+                'class' => 'DOMNodeList',
+                'properties' => ['length'],
+            ],
+            'domnamednodemap' => [
+                'class' => 'DOMNamedNodeMap',
+                'properties' => ['length'],
+            ],
+            'domxpath' => [
+                'class' => 'DOMXPath',
+                'properties' => ['document'],
             ],
         ];
     }
